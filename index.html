@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b5037">
+<title>Amigo Culto - Utilidades</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b5037;
+  color: #263a2e;
+  --mint: #18764a;
+  --mint-dark: #0b5937;
+  --muted: #65756a;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: 100vh;
+  margin: 0;
+  padding: 32px 18px;
+  place-items: center;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 14% 12%, rgba(199, 39, 57, .28), transparent 36%),
+    radial-gradient(ellipse at 88% 83%, rgba(226, 183, 81, .17), transparent 34%),
+    linear-gradient(145deg, #073b2a 0%, #0b5b3e 48%, #092f24 100%);
+}
+
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(245, 215, 143, .16);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+body::before {
+  top: -190px;
+  right: -110px;
+  box-shadow: 0 0 0 32px rgba(245, 215, 143, .035), 0 0 0 72px rgba(245, 215, 143, .02);
+}
+
+body::after {
+  bottom: -240px;
+  left: -150px;
+  width: 430px;
+  height: 430px;
+  box-shadow: 0 0 0 40px rgba(245, 215, 143, .03), 0 0 0 88px rgba(245, 215, 143, .018);
+}
+
+.card {
+  width: min(100%, 590px);
+  padding: clamp(24px, 5vw, 42px);
+  border: 1px solid rgba(235, 206, 132, .58);
+  border-radius: 26px;
+  background: linear-gradient(145deg, #fffdf7, #f8f1e4);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .3), inset 0 1px 0 #fff, 0 0 50px rgba(229, 187, 84, .12);
+  backdrop-filter: blur(18px);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #a71f32;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.eyebrow::before,
+.eyebrow::after {
+  width: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mint-dark));
+  content: "";
+}
+
+.eyebrow::after { transform: rotate(180deg); }
+h1, h2, p { margin-top: 0; }
+
+h1, h2 {
+  margin-bottom: 10px;
+  color: #174b35;
+  font-size: clamp(28px, 7vw, 38px);
+  font-weight: 760;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+h1 span {
+  color: #b32639;
+  text-shadow: 0 2px 14px rgba(179, 38, 57, .12);
+}
+
+.intro {
+  max-width: 390px;
+  margin: 0 auto 25px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.field-label {
+  display: block;
+  margin: 17px 0 9px 2px;
+  color: #294d39;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+textarea, input {
+  display: block;
+  width: 100%;
+  border: 1px solid #d5dfd4;
+  border-radius: 14px;
+  outline: none;
+  background: #fffefa;
+  color: #243a2d;
+  font: inherit;
+}
+
+textarea {
+  min-height: 156px;
+  padding: 15px 16px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+input { margin-top: 17px; padding: 14px 15px; }
+textarea::placeholder, input::placeholder { color: #87958a; }
+textarea:focus, input:focus { border-color: #b68b2d; box-shadow: 0 0 0 3px rgba(182, 139, 45, .13); }
+
+.hint {
+  margin: 9px 2px 0;
+  color: #68796d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.repeat-setting {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid #dbe3d7;
+  border-radius: 14px;
+  background: #f2f6ec;
+  color: #294d39;
+  cursor: pointer;
+}
+
+.repeat-setting input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: #18764a;
+  cursor: pointer;
+}
+
+.repeat-setting span { font-size: 13px; font-weight: 650; line-height: 1.5; }
+.repeat-setting small { display: block; margin-top: 3px; color: #68796d; font-size: 12px; font-weight: 400; }
+
+button {
+  display: inline-flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 13px;
+  padding: 13px 18px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: linear-gradient(105deg, #a91f32, #d33b48);
+  color: #fffaf0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 760;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(169, 31, 50, .2);
+}
+
+button:hover { filter: brightness(1.08); }
+button:focus-visible, a:focus-visible { outline: 3px solid #d4ac4f; outline-offset: 3px; }
+button.hist { border-color: #1b6543; background: #1b6543; color: #fffaf0; box-shadow: none; }
+button.excel { background: linear-gradient(105deg, #17683f, #328451); }
+button.whatsapp { background: linear-gradient(105deg, #168b50, #32b96a); }
+
+.link {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid #dbe3d7;
+  border-radius: 16px;
+  background: #f2f6ec;
+  color: #40594a;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.link b { color: #174b35; font-size: 15px; }
+.link a { color: inherit; text-decoration: none; }
+.link a button { margin-top: 12px; }
+#links:empty { display: none; }
+
+@media (max-width: 480px) {
+  body { padding: 18px 12px; }
+  .card { border-radius: 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+</style>
+</head>
+
+<body>
+<main class="card" id="card">
+  <div class="eyebrow">Edição especial de Natal</div>
+  <div id="setup">
+    <h1>Amigo Culto <span>- Utilidades</span></h1>
+    <p class="intro">Uma surpresa para cada pessoa. Organize seu sorteio de um jeito simples e especial.</p>
+    <label class="field-label" for="dados">Participantes</label>
+    <textarea id="dados" placeholder="Ex.:&#10;Ana,11987654321,ana@email.com&#10;Bruno,bruno@email.com" aria-label="Participantes"></textarea>
+    <p class="hint">Informe um participante por linha: nome, telefone e e-mail. Telefone e e-mail são opcionais, mas inclua pelo menos um contato.</p>
+    <label class="repeat-setting" for="permitirRever">
+      <input id="permitirRever" type="checkbox" checked>
+      <span>Permitir que vejam o resultado mais de uma vez
+        <small>Desmarque para bloquear novas visualizações depois que a pessoa abrir o resultado.</small>
+      </span>
+    </label>
+    <button onclick="criarSorteio()">🎁 Criar sorteio</button>
+    <button class="hist" onclick="mostrarHistorico()">🗂️ Histórico do administrador</button>
+  </div>
+  <div id="links"></div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, getDocs, collection
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDnBEqsV1i9y86lMCxlTfEOcgYAzaeF93k",
+  authDomain: "jogo-de-tiro-be839.firebaseapp.com",
+  projectId: "jogo-de-tiro-be839",
+  storageBucket: "jogo-de-tiro-be839.firebasestorage.app",
+  messagingSenderId: "277547964145",
+  appId: "1:277547964145:web:b5345c064a0c1490743b50"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const ADMIN = ["clx", "ray"];
+const ADMIN_EXCEL = "020720007";
+
+function escapeHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[character]);
+}
+
+function sortearSeguro(nomes){
+  const candidatos = [...nomes].sort(() => Math.random() - 0.5);
+  const sorteados = [];
+
+  function buscar(indice){
+    if(indice === nomes.length) return true;
+
+    const opcoes = [...candidatos].sort(() => Math.random() - 0.5);
+    for(const candidato of opcoes){
+      if(sorteados.includes(candidato)) continue;
+      if(candidato === nomes[indice]) continue;
+      if(indice > 0 && candidato === nomes[indice-1]) continue;
+      if(indice < nomes.length - 1 && candidato === nomes[indice+1]) continue;
+
+      sorteados[indice] = candidato;
+      if(buscar(indice + 1)) return true;
+    }
+    sorteados.length = indice;
+    return false;
+  }
+
+  if(buscar(0)) return sorteados;
+  alert("Não foi possível sortear com essas regras. Confira os participantes.");
+  return null;
+}
+
+function formatarTelefone(valor){
+  let telefone = (valor || "").replace(/\D/g, "");
+  if(telefone.length === 10 || telefone.length === 11) telefone = "55" + telefone;
+  return telefone;
+}
+
+window.criarSorteio = async ()=>{
+  const linhas = document.getElementById("dados").value.split("\n").map(l=>l.trim()).filter(Boolean);
+  if(linhas.length < 4){
+    alert("Mínimo 4 participantes para essa regra.");
+    return;
+  }
+
+  const base = linhas.map(l=>{
+    const partes = l.split(",").map(p=>p.trim());
+    const nome = partes.shift() || "";
+    const email = partes.find(p=>p.includes("@")) || "";
+    const telefoneEntrada = partes.find(p=>p && p !== email) || "";
+    return {
+      nome,
+      email,
+      telefone:formatarTelefone(telefoneEntrada),
+      telefoneInformado:Boolean(telefoneEntrada)
+    };
+  });
+
+  const nomesRepetidos = new Set(base.map(p=>p.nome.toLocaleLowerCase("pt-BR"))).size !== base.length;
+  if(nomesRepetidos){
+    alert("Use nomes diferentes para cada participante.");
+    return;
+  }
+
+  const participanteSemContato = base.find(p=>!p.telefoneInformado && !p.email);
+  if(participanteSemContato){
+    alert(`Informe um telefone ou e-mail para ${participanteSemContato.nome || "cada participante"}.`);
+    return;
+  }
+
+  const telefoneInvalido = base.find(p=>p.telefoneInformado && p.telefone.length < 10);
+  if(telefoneInvalido){
+    alert(`Telefone inválido para ${telefoneInvalido.nome}. Use o formato Nome,DDD+telefone.`);
+    return;
+  }
+
+  const emailInvalido = base.find(p=>p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email));
+  if(emailInvalido){
+    alert(`E-mail inválido para ${emailInvalido.nome}.`);
+    return;
+  }
+
+  const sorteados = sortearSeguro(base.map(p=>p.nome));
+  if(!sorteados) return;
+
+  const participantes = {};
+  const permitirVerNovamente = document.getElementById("permitirRever").checked;
+  base.forEach((p,i)=>{
+    participantes[crypto.randomUUID()] = {
+      nome:p.nome,
+      email:p.email,
+      telefone:p.telefone,
+      senha:Math.random().toString(36).substring(2,8).toUpperCase(),
+      resultado:sorteados[i],
+      permitirVerNovamente,
+      visto:false
+    };
+  });
+
+  const sorteioID = crypto.randomUUID();
+  try{
+    await setDoc(doc(db,"sorteios",sorteioID), participantes);
+    await setDoc(doc(db,"historico",sorteioID), {data:new Date().toLocaleString("pt-BR")});
+    renderizarLinks(sorteioID, participantes);
+  }catch(erro){
+    console.error("Erro ao salvar sorteio:", erro);
+    alert(`Não foi possível salvar o sorteio.\nVerifique as regras do Firebase.\n${erro?.message || erro}`);
+  }
+};
+
+function renderizarLinks(id, participantes){
+  document.getElementById("setup").hidden = true;
+  const links = document.getElementById("links");
+  links.innerHTML = `
+    <button class="excel" onclick="baixarExcel('${id}')">
+      📥 Baixar Excel Completo
+    </button>
+  `;
+
+  for(const [participantId, p] of Object.entries(participantes)){
+    const linkPessoa = `${location.origin}${location.pathname}?s=${id}&p=${participantId}`;
+    const mensagem = `🎄 Olá ${p.nome}! O sorteio do Amigo Oculto já foi realizado.\n\nAcesse seu link exclusivo:\n${linkPessoa}\n\n🔐 Senha: ${p.senha}\n\nGuarde segredo!`;
+    const telefone = escapeHtml(p.telefone);
+    const email = escapeHtml(p.email);
+    links.innerHTML += `
+      <div class="link">
+        <b>${escapeHtml(p.nome)}</b><br>
+        ${telefone ? `📱 ${telefone}<br>` : ""}
+        ${email ? `✉️ ${email}<br>` : ""}
+        ${telefone ? `<a href="https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}" target="_blank" rel="noopener"><button class="whatsapp">💬 Enviar pelo WhatsApp</button></a>` : ""}
+        ${email ? `<a href="mailto:${email}?subject=Seu%20Amigo%20Oculto&body=${encodeURIComponent(mensagem)}"><button>📧 Enviar e-mail</button></a>` : ""}
+      </div>
+    `;
+  }
+}
+
+window.baixarExcel = (id)=>{
+  const senha = prompt("Digite o código de autorização para baixar o Excel.");
+  if(senha !== ADMIN_EXCEL){
+    if(senha !== null) alert("Somente o clx pode baixar o arquivo.");
+    return;
+  }
+
+  const url = new URL(location.href);
+  url.search = new URLSearchParams({excel:id, admin:senha}).toString();
+  window.open(url.href, "_blank", "noopener");
+};
+
+window.mostrarHistorico = async ()=>{
+  const senha = prompt("Senha do admin");
+  if(!ADMIN.includes(senha)){
+    if(senha !== null) alert("Senha incorreta.");
+    return;
+  }
+
+  try{
+    const snapshot = await getDocs(collection(db,"historico"));
+    if(snapshot.empty){
+      alert("Nenhum sorteio encontrado no histórico.");
+      return;
+    }
+
+    const lista = snapshot.docs
+      .map(document=>({id:document.id, data:document.data().data || "Sorteio sem data"}))
+      .sort((a,b)=>b.id.localeCompare(a.id));
+    let texto = "Escolha o número do sorteio:\n\n";
+    lista.forEach((s,i)=>{ texto += `${i+1} - ${s.data}\n`; });
+
+    const resposta = prompt(texto);
+    if(resposta === null) return;
+    const escolha = Number.parseInt(resposta, 10);
+    if(!Number.isInteger(escolha) || !lista[escolha-1]){
+      alert("Número de sorteio inválido.");
+      return;
+    }
+
+    const sorteio = await getDoc(doc(db,"sorteios",lista[escolha-1].id));
+    if(!sorteio.exists()){
+      alert("Os dados deste sorteio não foram encontrados.");
+      return;
+    }
+    renderizarLinks(lista[escolha-1].id, sorteio.data());
+  }catch(erro){
+    console.error("Erro ao carregar histórico:", erro);
+    alert(`Não foi possível carregar o histórico.\n${erro?.message || erro}`);
+  }
+};
+
+const params = new URLSearchParams(location.search);
+if(params.get("s") && params.get("p")){
+  const sorteioId = params.get("s");
+  const participantId = params.get("p");
+  try{
+    const snapshot = await getDoc(doc(db,"sorteios",sorteioId));
+    const dados = snapshot.data();
+    const participante = dados?.[participantId];
+
+    if(!participante){
+      document.getElementById("card").innerHTML = "<h2>Link inválido</h2>";
+    } else {
+      const jaVisto = participante.visto && !participante.permitirVerNovamente;
+      document.getElementById("card").innerHTML = `
+        <div class="eyebrow">Acesso individual</div>
+        <h2>🔐 Área segura</h2>
+        <p class="intro">Digite a senha recebida para descobrir seu amigo oculto.</p>
+        <input id="senha" placeholder="Sua senha" aria-label="Sua senha" autocomplete="one-time-code" ${jaVisto ? "disabled" : ""}>
+        <button id="ver" ${jaVisto ? "disabled" : ""}>Ver resultado</button>
+        <div id="res" role="status" aria-live="polite">${jaVisto ? "Este resultado já foi revelado." : ""}</div>
+      `;
+      document.getElementById("ver").onclick = async ()=>{
+        if(document.getElementById("senha").value !== participante.senha){
+          alert("Senha incorreta.");
+          return;
+        }
+        try{
+          if(!participante.visto){
+            participante.visto = true;
+            await setDoc(doc(db,"sorteios",sorteioId), dados);
+          }
+          document.getElementById("res").innerHTML = `<h2>🎉 ${escapeHtml(participante.resultado)}</h2>`;
+          if(!participante.permitirVerNovamente){
+            document.getElementById("senha").disabled = true;
+            document.getElementById("ver").disabled = true;
+          }
+        }catch(erro){
+          console.error("Erro ao registrar visualização:", erro);
+          alert(`Não foi possível abrir o resultado.\n${erro?.message || erro}`);
+        }
+      };
+    }
+  }catch(erro){
+    console.error("Erro ao carregar link do participante:", erro);
+    document.getElementById("card").innerHTML = "<h2>Não foi possível carregar este link.</h2>";
+  }
+}
+
+if(params.get("excel") && params.get("admin") === ADMIN_EXCEL){
+  try{
+    const snapshot = await getDoc(doc(db,"sorteios",params.get("excel")));
+    if(!snapshot.exists()){
+      alert("Os dados deste sorteio não foram encontrados.");
+    } else {
+      const participantes = snapshot.data();
+      const linhas = [["Nome","Telefone","Email","Quem Tirou","Senha","Link","Já viu"]];
+      for(const [participantId, p] of Object.entries(participantes)){
+        const link = `${location.origin}${location.pathname}?s=${params.get("excel")}&p=${participantId}`;
+        linhas.push([p.nome,p.telefone,p.email,p.resultado,p.senha,link,p.visto ? "SIM" : "NÃO"]);
+      }
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(linhas), "Sorteio");
+      XLSX.writeFile(workbook, "amigo-culto-completo.xlsx");
+    }
+  }catch(erro){
+    console.error("Erro ao gerar Excel:", erro);
+    alert(`Não foi possível baixar o Excel.\n${erro?.message || erro}`);
+  }
+}
+</script>
+</body>
+</html>
